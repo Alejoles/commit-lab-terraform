@@ -1,0 +1,52 @@
+# Agent tooling (not part of the project)
+.atl/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfplan
+tfplan
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+# Local variable files may hold sensitive values; commit only *.tfvars.example
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+.terraformrc
+terraform.rc
+
+# Lambda build artifacts
+*.zip
+lambda/node_modules/
+lambda/__pycache__/
+*.pyc
+.venv/
+build/
+dist/
+
+# Local env files and keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Lambda binary and zip (built by lambda/build.sh)
+lambda/bootstrap
+infra/build/
+
+# Personal working notes for the deliverable (local only)
+docs/notas-decisiones.md
+entregable.md
