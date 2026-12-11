@@ -4,6 +4,10 @@ API serverless en AWS desplegada con Terraform: una función Lambda en Go detrá
 
 ## Qué hace
 
+URL pública: https://yjym9e1eqh.execute-api.eu-west-1.amazonaws.com/
+
+Repositorio: https://github.com/Alejoles/commit-lab-terraform
+
 | Ruta | Respuesta |
 | --- | --- |
 | `GET /hello` | `200` `{"message":"hola mundo"}` |
@@ -52,8 +56,8 @@ terraform output api_url
 ## Prueba
 
 ```bash
-curl -i <api_url>hello
-curl -i <api_url>health
+curl -i https://yjym9e1eqh.execute-api.eu-west-1.amazonaws.com/hello
+curl -i https://yjym9e1eqh.execute-api.eu-west-1.amazonaws.com/health
 ```
 
 ## Tests
