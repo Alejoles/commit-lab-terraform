@@ -32,7 +32,7 @@ Cliente --HTTPS--> API Gateway (HTTP API) --proxy--> Lambda (Go, arm64)
 | --- | --- |
 | `lambda/` | Código Go, tests y `build.sh` |
 | `infra/` | Terraform de la aplicación (Lambda, API, rutas, permiso de invocación) |
-| `bootstrap/` | Terraform de los roles IAM que usa el pipeline (OIDC con GitHub) |
+| `bootstrap/` | Terraform opcional de roles IAM para OIDC con GitHub (no se usa en el despliegue actual) |
 | `.github/workflows/terraform.yml` | Pipeline de GitHub Actions |
 
 ## Requisitos
@@ -71,10 +71,10 @@ cd lambda && go test ./...
 El workflow `terraform.yml` hace lo siguiente:
 
 - **Siempre:** `go vet`, tests y compilación de la Lambda.
-- **Pull request a `main`:** `fmt`, `validate` y `plan` con un rol de solo lectura.
+- **Pull request a `main`:** `fmt`, `validate` y `plan`.
 - **Push a `main`:** `apply`, únicamente desde esa rama.
 
-Los pasos de `plan` y `apply` usan OIDC y se activan al definir las variables del repositorio `AWS_REGION`, `AWS_PLAN_ROLE_ARN` y `AWS_APPLY_ROLE_ARN` (los roles salen de `bootstrap/`).
+Accede a AWS con credenciales temporales guardadas como secretos del repositorio: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` y `AWS_SESSION_TOKEN`. Caducan, así que hay que renovarlas antes de cada ejecución. `apply` se activa con la variable del repositorio `AWS_APPLY_ENABLED=true`, y `plan` en pull request con `AWS_PLAN_ENABLED=true` (desactivado por defecto: las credenciales disponibles también pueden desplegar).
 
 ## Limpieza
 

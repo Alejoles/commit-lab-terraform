@@ -39,12 +39,14 @@ jobs:
       - run: ./build.sh
 
   plan:
-    # Pull requests only: uses the read-only role. Skipped until the
-    # AWS_PLAN_ROLE_ARN variable exists (OIDC not available yet).
-    if: github.event_name == 'pull_request' && vars.AWS_PLAN_ROLE_ARN != ''
+    # Opt-in (AWS_PLAN_ENABLED=true): available credentials can also deploy,
+    # so PR code must not get them by default. Forks never receive secrets.
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      vars.AWS_PLAN_ENABLED == 'true'
     runs-on: ubuntu-latest
     permissions:
-      id-token: write # request the OIDC token
       contents: read
     steps:
       - uses: actions/checkout@v7
@@ -59,21 +61,22 @@ jobs:
       - uses: hashicorp/setup-terraform@v4
       - uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_REGION }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: eu-west-1
       - run: terraform fmt -check -recursive
       - run: terraform init -input=false
       - run: terraform validate
       - run: terraform plan -input=false -lock-timeout=60s
 
   apply:
-    # Deploys ONLY from main (push event). Enforced here and, later,
-    # in the IAM trust policy of the apply role.
-    # Skipped until the AWS_APPLY_ROLE_ARN variable exists.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_APPLY_ROLE_ARN != ''
+    # Deploys ONLY from main (push event).
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      vars.AWS_APPLY_ENABLED == 'true'
     runs-on: ubuntu-latest
     permissions:
-      id-token: write
       contents: read
     steps:
       - uses: actions/checkout@v7
@@ -88,7 +91,9 @@ jobs:
       - uses: hashicorp/setup-terraform@v4
       - uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_REGION }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: eu-west-1
       - run: terraform init -input=false
       - run: terraform apply -input=false -auto-approve -lock-timeout=60s
